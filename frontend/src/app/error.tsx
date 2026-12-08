@@ -1,0 +1,1 @@
+"use client"; export default function Error({reset}:{error:Error&{digest?:string};reset:()=>void}){return <div className="container-luxe section-pad"><h1 className="display text-5xl">Something went wrong.</h1><p className="mt-4 text-sm">Please try again.</p><button className="btn-gold mt-6" onClick={()=>reset()}>Try again</button></div>}

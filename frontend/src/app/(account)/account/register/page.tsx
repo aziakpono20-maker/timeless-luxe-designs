@@ -1,0 +1,1 @@
+export default function Register(){return <div className="container-luxe section-pad max-w-xl"><h1 className="display text-5xl">Create an account</h1><p className="mt-5 text-sm text-luxe-grey">Customer registration UI is a launch integration task; account records and backend identity model are provided.</p></div>}

@@ -1,0 +1,25 @@
+TIMELESS LUXE — UPDATED PROJECT
+
+This full project archive includes the original project plus the Stage 1 brand restoration.
+Restored files: frontend/src/styles/globals.css; frontend/src/components/storefront/logo.tsx; intro.tsx; site-header.tsx; site-footer.tsx.
+
+TIMELESS LUXE — BRAND RESTORATION, STAGE 1
+
+This patch restores the original SVG monogram, wordmark, opening intro animation,
+black-and-gold header and matching footer from the supplied clickable prototype.
+
+HOW TO APPLY IN GITHUB CODESPACES
+1. Download this ZIP and upload it into the root of your existing repository.
+2. In the Codespaces terminal, cd to the folder that contains docker-compose.yml.
+3. Run: unzip -o timeless-luxe-brand-stage1.zip
+   (If the ZIP is in a different folder, use its full path.)
+4. Run: cd frontend && npm run typecheck
+5. Then run: npm run build
+6. If both pass, return to the repository root and run: docker compose up --build
+
+The patch does not replace Django, API code, database configuration, or payment code.
+The intro appears once per browser using localStorage key "tl-intro". To replay it,
+open browser developer tools and run: localStorage.removeItem('tl-intro'); then refresh.
+
+This is stage 1. Homepage sections, product pages, portfolio, consultation flow and
+responsive navigation will be aligned with the prototype in later stages.

@@ -1,0 +1,1 @@
+import Link from "next/link"; export default function NotFound(){return <div className="container-luxe section-pad"><p className="eyebrow">404</p><h1 className="display mt-4 text-6xl">This page is not here.</h1><Link href="/" className="btn-gold mt-8">Return home</Link></div>}

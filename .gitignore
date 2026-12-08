@@ -155,3 +155,17 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Python and Django
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+staticfiles/
+media/
+*.sqlite3
+.DS_Store
+playwright-report/
+test-results/
+htmlcov/

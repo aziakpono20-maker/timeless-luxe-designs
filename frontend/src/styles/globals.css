@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Marcellus&family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --gold: #CD9A31;
+  --black: #090909;
+  --ivory: #F6F2E9;
+  --charcoal: #292724;
+  --grey: #6a645d;
+  --pale: #F4EAD4;
+  --line: #d9d0bd;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 60px; }
+body { margin: 0; background: var(--ivory); color: var(--charcoal); font-family: Inter, system-ui, sans-serif; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+::selection { background: var(--pale); color: var(--black); }
+
+.container-luxe { width: min(1240px, calc(100% - 48px)); margin-inline: auto; }
+.eyebrow { color: #9a762c; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; }
+.display { font-family: 'Cormorant Garamond', Georgia, serif; }
+.btn-gold { display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--black); padding: 14px 22px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; transition: transform .2s, background .2s; }
+.btn-gold:hover { background: #d9aa4b; transform: translateY(-2px); }
+.section-pad { padding-block: 96px; }
+
+/* Original Timeless Luxe monogram and wordmark */
+.tl-logo { display: inline-flex; flex: none; align-items: center; gap: 10px; padding: 0; color: var(--gold); white-space: nowrap; }
+.tl-logo-mark { display: block; width: auto; height: 40px; flex: none; }
+.tl-logo-type { display: flex; flex-direction: column; text-align: left; line-height: 1; }
+.tl-logo-word { font: 400 17px Marcellus, Georgia, serif; letter-spacing: .2em; }
+.tl-logo-sub { margin-top: 4px; font: 400 8px Marcellus, Georgia, serif; letter-spacing: .3em; opacity: .85; }
+
+/* Original prototype opening sequence */
+.tl-intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; overflow: hidden; padding: 24px; background: var(--black); transition: transform .8s cubic-bezier(.76, 0, .24, 1); }
+.tl-intro.is-leaving { transform: translateY(-100%); }
+.tl-intro-mark { width: auto; height: clamp(120px, 26vh, 190px); overflow: visible; }
+.tl-intro-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tl-draw 1.3s .15s ease forwards; }
+.tl-intro-fill { opacity: 0; animation: tl-fin .5s 1.1s ease forwards; }
+.tl-intro-mask { overflow: hidden; padding: 4px 0; }
+.tl-intro-mask span { display: block; transform: translateY(115%); color: var(--gold); font: 400 clamp(26px, 6vw, 46px) Marcellus, 'Cormorant Garamond', serif; letter-spacing: .2em; animation: tl-up .8s .7s cubic-bezier(.22, 1, .36, 1) forwards; }
+.tl-intro-sub { margin-top: -8px; color: var(--gold); font: 400 clamp(12px, 3vw, 20px) Marcellus, Georgia, serif; letter-spacing: .34em; opacity: 0; animation: tl-fin .6s 1.15s ease forwards; }
+.tl-intro-tagline { color: #b9b2a2; font: italic 400 16px 'Cormorant Garamond', Georgia, serif; letter-spacing: .04em; opacity: 0; animation: tl-fin .7s 1.5s ease forwards; }
+.tl-intro-skip { position: absolute; top: 24px; right: 24px; border: 0; background: transparent; color: rgb(255 255 255 / 60%); padding: 8px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+.tl-intro-skip:hover { color: var(--gold); }
+@keyframes tl-draw { to { stroke-dashoffset: 0; } }
+@keyframes tl-fin { to { opacity: 1; } }
+@keyframes tl-up { to { transform: none; } }
+
+@media (max-width: 640px) {
+  .container-luxe { width: calc(100% - 32px); }
+  .section-pad { padding-block: 64px; }
+  .tl-logo-mark { height: 34px; }
+  .tl-logo-word { font-size: 14px; }
+  .tl-logo-sub { font-size: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

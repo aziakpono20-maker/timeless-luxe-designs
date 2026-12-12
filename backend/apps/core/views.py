@@ -408,8 +408,6 @@ def me(request):
     return Response({
         "id": user.id,
         "email": user.email,
-        "first_name": user.first_name,
-        "last_name": user.last_name,
         "staff_role": user.staff_role,
         "is_staff": user.is_staff,
         "is_superuser": user.is_superuser,

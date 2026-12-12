@@ -25,6 +25,8 @@ services:
       - .env
     environment:
       DATABASE_URL: postgres://${POSTGRES_USER:-timeless}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-timeless}
+      DJANGO_DEBUG: "true"
+      FRONTEND_ORIGIN: "https://solid-tribble-jjw54q6657wgcxrp-3000.app.github.dev,https://localhost:3000,http://localhost:3000"
     volumes:
       - ./backend:/app
     ports:
@@ -37,8 +39,12 @@ services:
     build: ./frontend
     command: npm run dev -- --hostname 0.0.0.0
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_API_URL: https://solid-tribble-jjw54q6657wgcxrp-8000.app.github.dev/api/v1
       API_INTERNAL_URL: http://backend:8000/api/v1
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
     ports:
       - "3000:3000"
     depends_on:

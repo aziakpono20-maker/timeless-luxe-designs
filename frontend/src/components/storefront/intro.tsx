@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useId, useState } from "react";
@@ -6,42 +7,30 @@ import { useReducedMotionSafe } from "@/lib/motion/use-reduced-motion-safe";
 export function Intro() {
   const reduced = useReducedMotionSafe();
   const clipId = `tl-intro-clip-${useId().replace(/:/g, "")}`;
+
   const [visible, setVisible] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    if (reduced) return;
-
-    let alreadySeen = false;
-    try {
-      alreadySeen = window.localStorage.getItem("tl-intro") === "1";
-    } catch {
-      // The intro can still run when browser storage is unavailable.
-    }
-
-    if (alreadySeen) return;
-
-    try {
-      window.localStorage.setItem("tl-intro", "1");
-    } catch {
-      // Ignore storage restrictions; the intro remains usable this visit.
-    }
-
+    // Show the cinematic opening every time the homepage loads.
     setVisible(true);
+    setLeaving(false);
+
+    // Keep the original prototype's opening duration.
     const timer = window.setTimeout(() => {
-      try {
-        window.localStorage.setItem("tl-intro", "1");
-      } catch {
-        // Ignore storage restrictions; the intro still closes normally.
-      }
       setLeaving(true);
-    }, 2600);
+    }, reduced ? 1200 : 2600);
+
     return () => window.clearTimeout(timer);
   }, [reduced]);
 
   useEffect(() => {
     if (!leaving) return;
-    const timer = window.setTimeout(() => setVisible(false), 850);
+
+    const timer = window.setTimeout(() => {
+      setVisible(false);
+    }, 850);
+
     return () => window.clearTimeout(timer);
   }, [leaving]);
 
@@ -65,6 +54,7 @@ export function Intro() {
             <rect x="345" y="150" width="327" height="250" />
           </clipPath>
         </defs>
+
         <g
           fill="none"
           stroke="#CD9A31"
@@ -77,16 +67,19 @@ export function Intro() {
             pathLength={1}
             d="M463 207V75Q330 118 219 270V722H372V385"
           />
+
           <path
             className="tl-intro-draw"
             pathLength={1}
             d="M557 207V75Q690 118 801 270V722H648V385"
           />
+
           <path
             className="tl-intro-draw"
             pathLength={1}
             d="M463 290V745M557 290V745"
           />
+
           <path
             className="tl-intro-draw"
             pathLength={1}
@@ -94,6 +87,7 @@ export function Intro() {
             strokeWidth="56"
             d="M330 330Q510 190 690 340"
           />
+
           <path
             className="tl-intro-fill"
             stroke="none"
@@ -106,20 +100,17 @@ export function Intro() {
       <div className="tl-intro-mask">
         <span>TIMELESS</span>
       </div>
+
       <div className="tl-intro-sub">LUXE DESIGNS</div>
-      <div className="tl-intro-tagline">Designing Space That Inspires</div>
+
+      <div className="tl-intro-tagline">
+        Designing Space That Inspires
+      </div>
 
       <button
         type="button"
         className="tl-intro-skip"
-        onClick={() => {
-          try {
-            window.localStorage.setItem("tl-intro", "1");
-          } catch {
-            // Ignore storage restrictions; the skip button still works.
-          }
-          setLeaving(true);
-        }}
+        onClick={() => setLeaving(true)}
       >
         Skip
       </button>

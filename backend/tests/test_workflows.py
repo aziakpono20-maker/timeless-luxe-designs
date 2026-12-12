@@ -40,3 +40,104 @@ def test_customers_cannot_read_another_customers_orders(client):
  from rest_framework.test import APIClient
  u1=get_user_model().objects.create_user(email="one@example.com",password="safe-pass-123"); u2=get_user_model().objects.create_user(email="two@example.com",password="safe-pass-123"); Order.objects.create(user=u2,fulfilment="PICKUP",subtotal_ngn=500,total_ngn=500)
  api=APIClient(); api.force_authenticate(u1); response=api.get("/api/v1/orders/"); assert response.status_code==200 and response.data["count"]==0
+
+
+def test_stock_reservation_handles_missing_stock_record():
+    variant = product_variant()
+
+    with pytest.raises(ValidationError, match="Stock availability"):
+        reserve_stock(variant, 1)
+def test_customer_can_add_update_and_remove_cart_item():
+    from rest_framework.test import APIClient
+    from apps.orders.models import CartItem
+
+    user = get_user_model().objects.create_user(
+        email="cart-customer@example.com",
+        password="safe-pass-123",
+    )
+    variant = product_variant()
+    StockLevel.objects.create(variant=variant, on_hand=10)
+
+    api = APIClient()
+    api.force_authenticate(user)
+
+    response = api.post(
+        "/api/v1/cart/items/",
+        {"variant_id": variant.id, "quantity": 2},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["subtotal_ngn"] == 2000
+
+    item_id = response.data["items"][0]["id"]
+
+    response = api.patch(
+        f"/api/v1/cart/items/{item_id}/",
+        {"quantity": 3},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["subtotal_ngn"] == 3000
+
+    response = api.delete(f"/api/v1/cart/items/{item_id}/")
+
+    assert response.status_code == 200
+    assert response.data["items"] == []
+    assert response.data["subtotal_ngn"] == 0
+    assert CartItem.objects.filter(cart__user=user).count() == 0
+
+
+def test_cart_rejects_in_stock_variant_without_stock_record():
+    from rest_framework.test import APIClient
+
+    user = get_user_model().objects.create_user(
+        email="no-stock@example.com",
+        password="safe-pass-123",
+    )
+    variant = product_variant()
+
+    api = APIClient()
+    api.force_authenticate(user)
+
+    response = api.post(
+        "/api/v1/cart/items/",
+        {"variant_id": variant.id, "quantity": 1},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "quantity" in response.data
+
+
+def test_guest_cart_merge_combines_existing_cart_quantity():
+    from rest_framework.test import APIClient
+    from apps.orders.models import Cart, CartItem
+
+    user = get_user_model().objects.create_user(
+        email="merge-customer@example.com",
+        password="safe-pass-123",
+    )
+    variant = product_variant()
+    StockLevel.objects.create(variant=variant, on_hand=10)
+
+    cart = Cart.objects.create(user=user)
+    CartItem.objects.create(
+        cart=cart,
+        variant=variant,
+        quantity=1,
+    )
+
+    api = APIClient()
+    api.force_authenticate(user)
+
+    response = api.post(
+        "/api/v1/cart/merge/",
+        {"items": [{"variant_id": variant.id, "quantity": 2}]},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    assert response.data["items"][0]["quantity"] == 3
+    assert response.data["subtotal_ngn"] == 3000

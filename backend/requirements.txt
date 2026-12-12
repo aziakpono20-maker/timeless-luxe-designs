@@ -13,3 +13,5 @@ ruff>=0.8,<1
 gunicorn>=23,<24
 boto3>=1.35,<2
 django-storages>=1.14,<2
+
+django-allauth[socialaccount]>=65.23,<66

@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import { api } from "@/lib/api/client";
 import { Intro } from "@/components/storefront/intro";
+import { CustomerWelcome } from "@/components/storefront/customer-welcome";
 import { Hero } from "@/components/storefront/hero";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ProductCard } from "@/components/storefront/product-card";
@@ -111,6 +112,7 @@ export default async function Home() {
   return (
     <>
       <Intro />
+      <CustomerWelcome />
 
       {/* HERO */}
       <Hero />

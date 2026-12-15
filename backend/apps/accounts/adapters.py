@@ -1,9 +1,8 @@
 
-from django.db import transaction
-from django.http import HttpResponseRedirect
-
 from allauth.core.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from django.db import transaction
+from django.http import HttpResponseRedirect
 
 from apps.accounts.models import Profile, User
 

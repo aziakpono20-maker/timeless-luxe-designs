@@ -29,6 +29,7 @@ services:
       FRONTEND_ORIGIN: "https://solid-tribble-jjw54q6657wgcxrp-3000.app.github.dev,https://localhost:3000,http://localhost:3000"
     volumes:
       - ./backend:/app
+      - ./pyproject.toml:/app/pyproject.toml:ro
     ports:
       - "8000:8000"
     depends_on:

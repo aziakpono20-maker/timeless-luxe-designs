@@ -3,7 +3,6 @@ from django.db import transaction
 
 from apps.catalog.models import Product, ProductVariant
 
-
 DEMO_VARIANTS = [
     {
         "product": "demo-contemporary-three-seater-sofa",

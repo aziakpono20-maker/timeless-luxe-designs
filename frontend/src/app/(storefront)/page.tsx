@@ -8,7 +8,6 @@ import { Hero } from "@/components/storefront/hero";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ProductCard } from "@/components/storefront/product-card";
 import type { Product, Page } from "@/lib/api/types";
-import type { ProductCardData } from "@/components/storefront/product-card";
 
 type ProjectImage = {
   image: string;
@@ -99,15 +98,6 @@ export default async function Home() {
   const featuredProject = projects[0];
   const otherProjects = projects.slice(1, 3);
 
-  const productCards: ProductCardData[] = featuredProducts.map((product) => ({
-    name: product.name,
-    slug: product.slug,
-    description: product.description,
-    fulfilment_type: product.fulfilment_type,
-    lead_time_text: product.lead_time_text,
-    price_ngn: product.variants[0]?.price_ngn,
-  }));
-
   return (
     <>
       <Intro />
@@ -196,7 +186,7 @@ export default async function Home() {
 
           {featuredProducts.length > 0 ? (
             <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-4">
-              {productCards.map((product) => (
+              {featuredProducts.map((product) => (
                 <ProductCard key={product.slug} product={product} />
               ))}
             </div>

@@ -2,8 +2,8 @@
 import json
 
 from django.contrib.auth import authenticate, login, logout
-from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError, transaction
 from django.db.models import Min, Q
@@ -11,8 +11,7 @@ from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
-
-from rest_framework import filters, generics, permissions, status, viewsets
+from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
@@ -36,13 +35,13 @@ from apps.portfolio.models import Project
 from .permissions import ConsultationManagerPermission
 from .serializers import (
     AddressSerializer,
-    CustomerProfileSerializer,
+    CartReadSerializer,
     CategorySerializer,
     ConsultationSerializer,
+    CustomerProfileSerializer,
     EnquirySerializer,
     OrderSerializer,
     ProductSerializer,
-    CartReadSerializer,
     ProjectSerializer,
 )
 
@@ -133,6 +132,7 @@ class MyOrders(generics.ListAPIView):
         return (
             Order.objects.filter(user=self.request.user)
             .prefetch_related("items")
+            .order_by("-created_at", "-id")
         )
 
 
@@ -295,7 +295,6 @@ def customer_register(request):
     )
 
 
-
 @require_GET
 @ensure_csrf_cookie
 def csrf_token(request):
@@ -375,6 +374,9 @@ def session_logout(request):
 
 
 # --------------------------------------------------
+# CUSTOMER PROFILE
+# --------------------------------------------------
+
 @api_view(["GET", "PATCH"])
 @permission_classes([permissions.IsAuthenticated])
 def customer_profile(request):
@@ -397,6 +399,7 @@ def customer_profile(request):
     )
 
 
+# --------------------------------------------------
 # CURRENT USER AND ADMINISTRATOR STATUS
 # --------------------------------------------------
 
@@ -586,7 +589,6 @@ def consultation_transition(request, pk):
     )
 
 
-
 # --------------------------------------------------
 # CUSTOMER SHOPPING CART
 # --------------------------------------------------
@@ -597,8 +599,14 @@ def get_customer_cart(user):
 
 
 def validate_cart_variant(variant_id, quantity):
-    if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 1:
-        raise ValidationError({"quantity": "Quantity must be a positive whole number."})
+    if (
+        isinstance(quantity, bool)
+        or not isinstance(quantity, int)
+        or quantity < 1
+    ):
+        raise ValidationError({
+            "quantity": "Quantity must be a positive whole number."
+        })
 
     try:
         variant = ProductVariant.objects.select_related("product").get(
@@ -607,7 +615,9 @@ def validate_cart_variant(variant_id, quantity):
             product__is_active=True,
         )
     except ProductVariant.DoesNotExist:
-        raise ValidationError({"variant_id": "This product option is no longer available."})
+        raise ValidationError({
+            "variant_id": "This product option is no longer available."
+        })
 
     if variant.product.fulfilment_type == "IN_STOCK":
         stock = StockLevel.objects.filter(variant=variant).first()
@@ -615,7 +625,9 @@ def validate_cart_variant(variant_id, quantity):
 
         if quantity > available:
             raise ValidationError({
-                "quantity": f"Only {available} of this item are currently available."
+                "quantity": (
+                    f"Only {available} of this item are currently available."
+                )
             })
 
     return variant
@@ -640,7 +652,9 @@ def cart_add_item(request):
     quantity = request.data.get("quantity", 1)
 
     if isinstance(variant_id, bool) or not str(variant_id).isdigit():
-        raise ValidationError({"variant_id": "A valid variant ID is required."})
+        raise ValidationError({
+            "variant_id": "A valid variant ID is required."
+        })
 
     with transaction.atomic():
         variant = validate_cart_variant(int(variant_id), quantity)
@@ -671,7 +685,10 @@ def cart_add_item(request):
         "items__variant__stock",
     ).get(pk=cart.pk)
 
-    return Response(CartReadSerializer(cart).data, status=status.HTTP_200_OK)
+    return Response(
+        CartReadSerializer(cart).data,
+        status=status.HTTP_200_OK,
+    )
 
 
 @api_view(["PATCH", "DELETE"])
@@ -711,23 +728,34 @@ def cart_merge(request):
     guest_items = request.data.get("items")
 
     if not isinstance(guest_items, list):
-        raise ValidationError({"items": "A list of guest cart items is required."})
+        raise ValidationError({
+            "items": "A list of guest cart items is required."
+        })
 
     if len(guest_items) > 100:
-        raise ValidationError({"items": "Too many cart items to merge."})
+        raise ValidationError({
+            "items": "Too many cart items to merge."
+        })
 
     with transaction.atomic():
         cart = get_customer_cart(request.user)
 
         for guest_item in guest_items:
             if not isinstance(guest_item, dict):
-                raise ValidationError({"items": "Each cart item must be an object."})
+                raise ValidationError({
+                    "items": "Each cart item must be an object."
+                })
 
             variant_id = guest_item.get("variant_id")
             quantity = guest_item.get("quantity", 1)
 
-            if isinstance(variant_id, bool) or not str(variant_id).isdigit():
-                raise ValidationError({"variant_id": "A valid variant ID is required."})
+            if (
+                isinstance(variant_id, bool)
+                or not str(variant_id).isdigit()
+            ):
+                raise ValidationError({
+                    "variant_id": "A valid variant ID is required."
+                })
 
             variant = validate_cart_variant(int(variant_id), quantity)
 
@@ -736,7 +764,9 @@ def cart_merge(request):
                 variant=variant,
             ).first()
 
-            combined_quantity = quantity + (existing.quantity if existing else 0)
+            combined_quantity = (
+                quantity + (existing.quantity if existing else 0)
+            )
             validate_cart_variant(variant.id, combined_quantity)
 
             if existing:

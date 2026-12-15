@@ -4,7 +4,6 @@ from django.db import transaction
 
 from apps.catalog.models import Product, ProductVariant
 
-
 DEMO_VARIANTS = [
     # Sofa: three colours and three sizes, with different prices.
     {

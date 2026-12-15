@@ -111,9 +111,11 @@ export default function Admin() {
     return (
       <div className="container-luxe section-pad">
         <p className="eyebrow">Administration</p>
+
         <h1 className="display mt-4 text-4xl">
           Verifying access.
         </h1>
+
         <p className="mt-4 text-sm text-luxe-grey">
           Please wait while we verify your administrator account.
         </p>
@@ -125,6 +127,7 @@ export default function Admin() {
     return (
       <div className="container-luxe section-pad">
         <p className="eyebrow">Administration</p>
+
         <h1 className="display mt-4 text-4xl">
           Access unavailable.
         </h1>
@@ -192,24 +195,48 @@ export default function Admin() {
       )}
 
       <div className="mt-10 grid gap-px bg-black/10 sm:grid-cols-2 lg:grid-cols-3">
-        {sections.map((section, index) => (
-          <div
-            key={section}
-            className="bg-white p-7"
-          >
-            <span className="eyebrow">
-              {String(index + 1).padStart(2, "0")}
-            </span>
+        {sections.map((section, index) => {
+          const content = (
+            <>
+              <span className="eyebrow">
+                {String(index + 1).padStart(2, "0")}
+              </span>
 
-            <h2 className="display mt-3 text-2xl">
-              {section}
-            </h2>
+              <h2 className="display mt-3 text-2xl">
+                {section}
+              </h2>
 
-            <p className="mt-3 text-xs text-luxe-grey">
-              Admin module foundation
-            </p>
-          </div>
-        ))}
+              <p className="mt-3 text-xs text-luxe-grey">
+                {section === "Products & categories"
+                  ? "Manage products, placeholder content, images, variants and categories."
+                  : "Admin module foundation"}
+              </p>
+
+              {section === "Products & categories" && (
+                <span className="mt-5 inline-block text-xs uppercase tracking-widest underline underline-offset-4">
+                  Open catalogue →
+                </span>
+              )}
+            </>
+          );
+
+          return section === "Products & categories" ? (
+            <Link
+              key={section}
+              href="/admin/products"
+              className="bg-white p-7 transition-colors hover:bg-[#F6F2E9]"
+            >
+              {content}
+            </Link>
+          ) : (
+            <div
+              key={section}
+              className="bg-white p-7"
+            >
+              {content}
+            </div>
+          );
+        })}
       </div>
 
       <div className="mt-10">

@@ -1,13 +1,20 @@
 import Link from "next/link";
 import { useId } from "react";
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({
+  light = false,
+  onClick,
+}: {
+  light?: boolean;
+  onClick?: () => void;
+}) {
   const clipId = `tl-logo-clip-${useId().replace(/:/g, "")}`;
 
   return (
     <Link
       href="/"
       aria-label="Timeless Luxe Designs home"
+      onClick={onClick}
       data-light={light ? "true" : "false"}
       className="tl-logo"
     >

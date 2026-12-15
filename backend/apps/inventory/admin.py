@@ -1,3 +1,5 @@
 from django.contrib import admin
-from .models import StockLevel,StockAdjustment
+
+from .models import StockAdjustment, StockLevel
+
 admin.site.register([StockLevel,StockAdjustment])

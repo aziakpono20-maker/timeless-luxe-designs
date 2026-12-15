@@ -1,35 +1,65 @@
-from django.urls import path, include
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
+from .admin_catalog_views import (
+    AdminCategoryViewSet,
+    AdminProductImageViewSet,
+    AdminProductVariantViewSet,
+    AdminProductViewSet,
+)
 from .views import (
-    ProductViewSet,
-    CategoryViewSet,
-    ProjectViewSet,
-    me,
-    csrf_token,
-    customer_register,
-    customer_profile,
-    session_login,
-    session_logout,
     AddressViewSet,
-    MyOrders,
-    checkout,
-    pay_initialize,
-    paystack_webhook,
+    CategoryViewSet,
     CreateConsultation,
-    MyConsultations,
-    consultation_transition,
     CreateEnquiry,
-    cart_detail,
+    MyConsultations,
+    MyOrders,
+    ProductViewSet,
+    ProjectViewSet,
     cart_add_item,
+    cart_detail,
     cart_item_detail,
     cart_merge,
+    checkout,
+    consultation_transition,
+    csrf_token,
+    customer_profile,
+    customer_register,
+    me,
+    pay_initialize,
+    paystack_webhook,
+    session_login,
+    session_logout,
 )
 
 router = DefaultRouter()
+
+# Public storefront APIs
 router.register("catalog/products", ProductViewSet)
 router.register("catalog/categories", CategoryViewSet)
 router.register("portfolio/projects", ProjectViewSet)
+
+# Protected admin catalogue APIs
+router.register(
+    "admin/catalog/products",
+    AdminProductViewSet,
+    basename="admin-catalog-products",
+)
+router.register(
+    "admin/catalog/categories",
+    AdminCategoryViewSet,
+    basename="admin-catalog-categories",
+)
+router.register(
+    "admin/catalog/variants",
+    AdminProductVariantViewSet,
+    basename="admin-catalog-variants",
+)
+router.register(
+    "admin/catalog/images",
+    AdminProductImageViewSet,
+    basename="admin-catalog-images",
+)
 
 urlpatterns = [
     path("", include(router.urls)),

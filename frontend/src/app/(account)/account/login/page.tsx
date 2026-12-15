@@ -92,7 +92,7 @@ export default function Login() {
           ? requestedPath
           : null;
 
-      router.replace(safeNext || "/account");
+      router.replace(safeNext || "/shop");
       router.refresh();
     } catch (error) {
       setMessage(

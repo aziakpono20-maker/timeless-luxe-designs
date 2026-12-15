@@ -1,12 +1,17 @@
 
 from rest_framework import serializers
 
-from apps.catalog.models import Product, ProductVariant, Category, Wishlist, ProductImage
-from apps.accounts.models import User, Address, Profile
-from apps.orders.models import Cart, CartItem, Order, OrderItem
+from apps.accounts.models import Address, Profile
+from apps.catalog.models import (
+    Category,
+    Product,
+    ProductImage,
+    ProductVariant,
+)
 from apps.consultations.models import ConsultationRequest
-from apps.portfolio.models import Project, ProjectImage
 from apps.enquiries.models import Enquiry
+from apps.orders.models import Cart, CartItem, Order, OrderItem
+from apps.portfolio.models import Project, ProjectImage
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -22,6 +27,8 @@ class VariantSerializer(serializers.ModelSerializer):
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField(use_url=False)
+
     class Meta:
         model = ProductImage
         fields = ["id", "image", "alt_text", "position"]
@@ -98,11 +105,11 @@ class ConsultationSerializer(serializers.ModelSerializer):
         read_only_fields = ["customer", "status"]
 
 
-class ProductImageSerializer(serializers.ModelSerializer):
+class ProjectImageSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(use_url=False)
 
     class Meta:
-        model = ProductImage
+        model = ProjectImage
         fields = ["id", "image", "alt_text", "position"]
 
 

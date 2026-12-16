@@ -30,6 +30,7 @@ services:
     volumes:
       - ./backend:/app
       - ./pyproject.toml:/app/pyproject.toml:ro
+      - .:/workspaces/timeless-luxe-designs:cached
     ports:
       - "8000:8000"
     depends_on:

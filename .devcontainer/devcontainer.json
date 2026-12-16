@@ -1,0 +1,48 @@
+{
+  "name": "Timeless Luxe Designs Development",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "backend",
+  "runServices": [
+    "db",
+    "backend",
+    "frontend"
+  ],
+  "workspaceFolder": "/workspaces/timeless-luxe-designs",
+  "shutdownAction": "stopCompose",
+  "overrideCommand": false,
+  "forwardPorts": [
+    3000,
+    8000
+  ],
+  "portsAttributes": {
+    "3000": {
+      "label": "Timeless Luxe Frontend",
+      "onAutoForward": "notify"
+    },
+    "8000": {
+      "label": "Django Backend API",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/usr/local/bin/python",
+        "python.analysis.extraPaths": [
+          "${workspaceFolder}/backend"
+        ],
+        "python.analysis.diagnosticMode": "workspace",
+        "python.terminal.activateEnvironment": false,
+        "editor.formatOnSave": true,
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        }
+      }
+    }
+  }
+}

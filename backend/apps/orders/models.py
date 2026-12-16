@@ -1,3 +1,4 @@
+
 from django.conf import settings
 from django.db import models
 
@@ -66,6 +67,7 @@ class Order(models.Model):
     total_ngn = models.PositiveBigIntegerField()
     delivery_address = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    stock_consumed_at = models.DateTimeField(null=True, blank=True)
 
 
 class OrderItem(models.Model):

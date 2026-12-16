@@ -1,6 +1,8 @@
 
+
 import json
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -13,7 +15,7 @@ from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
@@ -23,12 +25,14 @@ from apps.consultations.models import ConsultationRequest
 from apps.consultations.services import transition
 from apps.enquiries.models import Enquiry
 from apps.inventory.models import StockLevel
-from apps.inventory.services import reserve_stock
+from apps.inventory.services import release_reserved_stock, reserve_stock
 from apps.orders.models import Cart, CartItem, Order, OrderEvent, OrderItem
+from apps.payments.models import PaystackTransaction
 from apps.payments.services import (
     apply_verified_event,
     initialize_payment,
     valid_signature,
+    verify_payment,
 )
 from apps.portfolio.models import Project
 
@@ -207,7 +211,11 @@ def customer_register(request):
 
     if not first_name or not last_name or not email or not password:
         return JsonResponse(
-            {"detail": "First name, last name, email and password are required."},
+            {
+                "detail": (
+                    "First name, last name, email and password are required."
+                )
+            },
             status=400,
         )
 
@@ -377,6 +385,7 @@ def session_logout(request):
 # CUSTOMER PROFILE
 # --------------------------------------------------
 
+
 @api_view(["GET", "PATCH"])
 @permission_classes([permissions.IsAuthenticated])
 def customer_profile(request):
@@ -402,6 +411,7 @@ def customer_profile(request):
 # --------------------------------------------------
 # CURRENT USER AND ADMINISTRATOR STATUS
 # --------------------------------------------------
+
 
 @api_view(["GET"])
 @permission_classes([permissions.IsAuthenticated])
@@ -435,6 +445,7 @@ def me(request):
 # CHECKOUT AND ORDERS
 # --------------------------------------------------
 
+
 @api_view(["POST"])
 @permission_classes([permissions.IsAuthenticated])
 def checkout(request):
@@ -461,8 +472,6 @@ def checkout(request):
             item.variant.price_ngn * item.quantity
             for item in items
         )
-
-        from django.conf import settings
 
         if (
             fulfilment == "DELIVERY"
@@ -521,9 +530,79 @@ def checkout(request):
     )
 
 
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated])
+@transaction.atomic
+def cancel_order(request, order_id):
+    order = (
+        Order.objects.select_for_update()
+        .filter(
+            pk=order_id,
+            user=request.user,
+        )
+        .first()
+    )
+
+    if order is None:
+        return Response(
+            {"detail": "Order not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    if order.status != "PENDING_PAYMENT":
+        return Response(
+            {"detail": "Only unpaid pending orders can be cancelled."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if order.stock_consumed_at is not None:
+        return Response(
+            {"detail": "Stock has already been consumed for this order."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    items = order.items.select_related(
+        "variant__product"
+    ).all()
+
+    try:
+        for item in items:
+            if item.variant.product.fulfilment_type == "IN_STOCK":
+                release_reserved_stock(
+                    item.variant,
+                    item.quantity,
+                )
+    except DjangoValidationError as exc:
+        raise ValidationError(exc.messages)
+
+    order.status = "CANCELLED"
+    order.save(update_fields=["status"])
+
+    OrderEvent.objects.create(
+        order=order,
+        status="CANCELLED",
+        note=(
+            "Customer cancelled unpaid order; "
+            "reserved stock released."
+        ),
+    )
+
+    return Response(
+        OrderSerializer(order).data,
+        status=status.HTTP_200_OK,
+    )
+
+
 # --------------------------------------------------
 # PAYMENTS
 # --------------------------------------------------
+
+
+
+# --------------------------------------------------
+# PAYMENTS
+# --------------------------------------------------
+
 
 @api_view(["POST"])
 @permission_classes([permissions.IsAuthenticated])
@@ -541,6 +620,31 @@ def pay_initialize(request):
 
 
 @api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated])
+def pay_verify(request):
+    reference = request.data.get("reference")
+
+    if not isinstance(reference, str) or not reference.strip():
+        raise ValidationError({
+            "reference": "A payment reference is required."
+        })
+
+    payment = (
+        PaystackTransaction.objects.select_related("order")
+        .filter(
+            reference=reference.strip(),
+            order__user=request.user,
+        )
+        .first()
+    )
+
+    if payment is None:
+        raise NotFound("Payment transaction not found.")
+
+    return Response(verify_payment(payment))
+
+
+@api_view(["POST"])
 @permission_classes([permissions.AllowAny])
 def paystack_webhook(request):
     signature = request.headers.get(
@@ -551,15 +655,21 @@ def paystack_webhook(request):
     if not valid_signature(request.body, signature):
         return Response(
             {"detail": "Invalid signature"},
-            status=400,
+            status=status.HTTP_400_BAD_REQUEST,
         )
 
     try:
         event = json.loads(request.body)
-    except ValueError:
+    except (ValueError, UnicodeDecodeError):
         return Response(
             {"detail": "Invalid JSON"},
-            status=400,
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    if not isinstance(event, dict):
+        return Response(
+            {"detail": "Invalid event"},
+            status=status.HTTP_400_BAD_REQUEST,
         )
 
     apply_verified_event(event)
@@ -572,6 +682,7 @@ def paystack_webhook(request):
 # --------------------------------------------------
 # CONSULTATION MANAGEMENT
 # --------------------------------------------------
+
 
 @api_view(["POST"])
 @permission_classes([ConsultationManagerPermission])
@@ -592,6 +703,7 @@ def consultation_transition(request, pk):
 # --------------------------------------------------
 # CUSTOMER SHOPPING CART
 # --------------------------------------------------
+
 
 def get_customer_cart(user):
     cart, _ = Cart.objects.get_or_create(user=user)

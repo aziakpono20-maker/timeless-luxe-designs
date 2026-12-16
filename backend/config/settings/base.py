@@ -234,10 +234,29 @@ SPECTACULAR_SETTINGS = {
 }
 
 # Paystack
+# Paystack
 PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
 PAYSTACK_BASE_URL = os.getenv(
     "PAYSTACK_BASE_URL",
     "https://api.paystack.co",
+)
+
+# Customer-facing URL Paystack redirects to after checkout.
+# FRONTEND_ORIGIN is comma-separated; the first origin is the primary frontend.
+_frontend_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv(
+        "FRONTEND_ORIGIN",
+        "http://localhost:3000",
+    ).split(",")
+    if origin.strip()
+]
+
+PAYSTACK_CALLBACK_URL = os.getenv(
+    "PAYSTACK_CALLBACK_URL",
+    f"{_frontend_origins[0]}/payment/return"
+    if _frontend_origins
+    else "http://localhost:3000/payment/return",
 )
 
 # Delivery
